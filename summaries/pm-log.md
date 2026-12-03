@@ -239,6 +239,24 @@ Interrogation returned 6 blocking questions, 6 defaults, and a stale-statement a
 
 **R-10.16 · Small defaults accepted.** Base image digests pinned (including a `@sha256` for `python:3.12-slim`); `uv run --frozen`; verify `ZoneInfo("Asia/Tokyo")` in-image and add `tzdata` only if missing; named volume only, and verify SQLite survives a restart.
 
+**Status: accepted.** I independently ran `scripts/compose-verify.sh` from cold: build, healthy gateway, both live `initialize` handshakes, discovery, live echo and convert_time, `down`/`up` persistence, and teardown with no leftovers. I also re-ran `pytest` (53) and `scripts/verify.sh` (64 checks, exit 0).
+
+Two adapter defects were fixed under R-10.12 and are correctly recorded as defects, not as polish: a dead `types.McpError` branch that mislabelled protocol errors as `backend_unavailable`, and an unchecked non-`CallToolResult` path. Both have regression tests. A third fix was Time-specific: `mcp-proxy` returned `421` until `--allowed-host` matched the Compose host header.
+
+One audit correction: the report's evidence rows were updated but its Counts section still said "10 pass, 1 not exercised". Returned and fixed; `scripts/verify.sh`'s closing line no longer claims scenario 1 is unexercised, since Compose now covers it.
+
+**Carried risk (new).** Everything 2.4.0 declares `engines.node >= 24` and runs on the mandated `node:20` base. Every exercised tool passes, so this is recorded as a risk rather than treated as a failure. If upstream starts using a Node 24-only API, this breaks silently at build time. It belongs in the README, not just the report.
+
+### Stage 09 revision (run 002)
+
+**R-09.13 · Status moves to "Verified" for the eleven scenarios.** They now all pass: 1 through Compose, 2 and 11 against live servers, 9 on the controllable fixture. "Partially verified" would be false. The known-gaps list stays long and explicit; "verified" describes scenario coverage, not production readiness.
+
+**R-09.14 · Compose is promoted from known issue to supported path.** The README gains a Compose section (`scripts/compose-up.sh`, `scripts/compose-verify.sh`) beside the `uv` development path. The old "authored but never built" text must go, not be softened.
+
+**R-09.15 · New known issues.** Add the Everything `node>=24` risk and the build-time network dependency (npm, PyPI, base images). Remove the two resolved entries (Compose unverified, live MCP unqualified). Counts become 53 unit and 64 acceptance checks.
+
+**R-09.16 · Do not overclaim.** "Verified" must never read as "production ready". The unimplemented controls — retry execution, secret-reference resolution, deprecation/revocation, a separate runner service — remain listed, as does unverified memory bounding and unexercised `504`/`429`.
+
 ## Residual (epsilon)
 
 Unresolved items I am carrying to the end of the run rather than resolving inline:
@@ -248,3 +266,44 @@ Unresolved items I am carrying to the end of the run rather than resolving inlin
 - Scope of the CLI safety claim remains limited to the sandboxed profile model, as the architecture states.
 
 These are expected residuals, not failures. What would be a failure is leaving them unrecorded.
+
+---
+
+# Run 002 close-out
+
+**Delivered**
+
+| Commit | Content |
+|---|---|
+| `3c09a41` | Stage 10 contract and run-002 rulings |
+| `9eef2e0` | Compose stack with live Everything and Time; two MCP adapter defects fixed |
+| this commit | README status refresh for the qualified stack |
+
+**Verified by me, not only by the stage**
+
+- `scripts/compose-verify.sh` from cold: build → healthy gateway → both live `initialize` handshakes → discovery → live echo and convert_time → `down`/`up` persistence → teardown with no containers, networks or volumes left.
+- `uv run pytest` → 53 passed.
+- `scripts/verify.sh` → 64 checks, exit 0.
+- Image sizes after build: gateway 435 MB, Everything 372 MB, Time 502 MB. Not minimal, but within the "minimal base images" constraint and dominated by the Python/Node runtimes and the two Time virtualenvs.
+
+**What qualification actually bought**
+
+Three defects that no fixture could have exposed:
+
+1. The MCP adapter's negotiation mapper referenced `types.McpError`, which does not exist in `mcp` 2.3.0. Protocol errors were being reported as `backend_unavailable`. Dead code that silently degraded diagnosis.
+2. `tools/call` read `is_error` without checking the result type. A meta-only `types.Result` would have raised `AttributeError` outside the try block.
+3. `mcp-proxy` rejected the Compose host header with `421` until `--allowed-host` was pinned.
+
+Both adapter defects now carry regression tests. This is the clearest argument for the chapter's build-time/runtime split: the deterministic parts were fine; the failures lived at the seam between our assumptions and a real peer.
+
+**Residual**
+
+1. Everything 2.4.0 declares `engines.node >= 24` and runs on `node:20`. Exercised tools pass; the risk is recorded, not resolved.
+2. Build-time network is now a hard dependency of scenario 1.
+3. Retry execution, secret-reference resolution, deprecation/revocation and a separate runner service remain unimplemented.
+4. `504` and `429` remain unexercised.
+5. Memory bounding is unverified on macOS.
+
+**Status.** Eleven of eleven concept scenarios now pass with recorded evidence. "Verified" means scenario coverage; the five residuals above are what stands between this and production readiness.
+
+**Revert.** Run 002 spans `3c09a41` to this commit, unpushed. Run 001's boundary at `a327c80` still restores the pre-implementation state.
