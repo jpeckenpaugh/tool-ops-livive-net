@@ -14,10 +14,10 @@ Keep a short handoff for each completed design stage (02–05) in `summaries/NN-
 
 ## Architecture review handoff
 
-Include these walkthroughs in the architecture document. For unresolved behavior, present the proposed choice and its consequence to the reviewer.
+In the architecture document, give each numbered acceptance scenario from the concept a row with its feature brief and proposed verification method. Flag any scenario that lacks coverage. Include these three walkthroughs in the same document. For unresolved behavior, present the proposed choice and its consequence to the reviewer.
 
-- **Activation and rollback.** Follow a request before and after rollback. Identify the active pointer, the version actually invoked, and the evidence retained.
+- **Activation and rollback.** Follow a request before and after rollback. Identify the active pointer, the version actually invoked, and the evidence retained. Introduce a controlled change to a backend’s output and show which evaluation detects the drift before rollback.
 - **MCP interchangeability.** Follow discovery, evaluation, and invocation against Everything, then show which endpoint and tool-binding settings change for Time using the same adapter.
-- **Failure and audit.** Show the caller response and audit record for a rejected request, an unreachable backend, and a completed invocation with an unfavorable tool verdict.
+- **Failure and audit.** Show the caller response and audit record for a disallowed CLI invocation rejected before the binary starts, an unreachable backend, and a completed invocation with an unfavorable tool verdict.
 
-The Stage 05 summary links the architecture and lists decisions for human review. This ends the design run. The [stage manager](../meta/00-stage-manager.md) handles revisions and approval before a separately requested engineering phase.
+Use `summaries/05-architecture.md` as the review record. Link the architecture, identify the reviewed contents by commit or by file hash for uncommitted work (`git hash-object docs/architecture.md`), and list open decisions. Record review status and subsequent human approval against that snapshot. This ends the design run. The [stage manager](../meta/00-stage-manager.md) handles revisions and approval before a separately requested engineering phase.

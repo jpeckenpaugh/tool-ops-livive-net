@@ -408,10 +408,11 @@ These are high-level and should be resolved before or during early implementatio
 
 ### Product and Scope
 
-- Is the MVP **MCP-first with CLI as a secondary adapter**, or **CLI-first with MCP as a future adapter**?
+- Both adapters are in MVP scope. Which should we implement first?
 - What is the primary consumer: internal agents, human-operated CLI, or service-to-service APIs?
 - How much tool discovery should the intermediary expose in the MVP?
 - Should the MVP support only one active version globally, or scoped active versions?
+- What should the gateway do when a caller requests an approved but inactive version?
 
 ### Manifest and Registry
 
@@ -439,7 +440,7 @@ These are high-level and should be resolved before or during early implementatio
 
 - What constitutes a minimum viable golden-case set per tool?
 - How are evaluation datasets/fixtures versioned?
-- Are evaluations run against live backends, mocked backends, or both?
+- Which failure cases need controlled mocks alongside the real Everything and Time server tests?
 - What evidence is required for promotion?
 - Who can approve, and how is approval recorded?
 
@@ -461,7 +462,7 @@ These are high-level and should be resolved before or during early implementatio
 ### Delivery
 
 - What is the smallest demo that proves the lifecycle?
-- Which two tools should be used as reference implementations?
+- Which Everything tool should demonstrate the lifecycle, and which allowlisted CLI should serve as the CLI fixture?
 - What is explicitly deferred to post-MVP?
 
 ---
@@ -487,7 +488,7 @@ The MVP succeeds if it demonstrates, reproducibly and observably, that:
 |---|---|---|
 | 2026-12-02 | Draft concept created | Proposed |
 | 2026-12-02 | Use the official Everything and Time servers as integration-test backends over Streamable HTTP | Accepted for implementation |
-| TBD | MCP-first vs CLI-first | Open |
+| TBD | Implementation order for the MCP and CLI adapters | Open |
 | TBD | Registry storage choice | Open |
 | TBD | Manifest schema/versioning | Open |
 | TBD | Auth model for MVP | Open |
