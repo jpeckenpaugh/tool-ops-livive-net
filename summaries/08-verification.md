@@ -1,6 +1,6 @@
 # Stage 08 · Verification
 
-**Delivered** on 2026-12-02 against `cf0b05c`. No commit has been made.
+**Delivered** on 2026-12-02 against `08cf2a1311e3dc213db54fd93d74d05219c90556` (resolved from HEAD at run time). No commit has been made by this stage.
 
 ## Outputs
 
@@ -15,7 +15,7 @@ Derived from concept §10, the seven feature briefs, `docs/architecture.md` erro
 
 ## Method
 
-`scripts/verify.sh` ran four phases: (1) `tests/unit` for the zero-spawn counter and existing safety tests; (2) scenarios 2–8 and 10 against a gateway on port 8095 with `TOOLOPS_PROBE_INTERVAL=0`; (3) scenario 9's periodic sampler against a second gateway on 8096 with `TOOLOPS_PROBE_INTERVAL=2`; (4) scenario 11 from a `git clone` of `cf0b05c` in `var/verify08/clean/`, installing and running the committed demo on a fresh database. Each phase used its own database under `var/verify08/`. Scenario 1's blocker is captured from `docker info`.
+`scripts/verify.sh` ran four phases: (1) `tests/unit` for the zero-spawn counter and existing safety tests; (2) scenarios 2–8 and 10 against a gateway on port 8095 with `TOOLOPS_PROBE_INTERVAL=0`; (3) scenario 9's periodic sampler against a second gateway on 8096 with `TOOLOPS_PROBE_INTERVAL=2`; (4) scenario 11 from a `git clone` of the resolved snapshot (HEAD by default; `--snapshot`/`TOOLOPS_VERIFY_SNAPSHOT` for a historical ref) in `var/verify08/clean/`, installing and running the committed demo on a fresh database. Each phase used its own database under `var/verify08/`. Scenario 1's blocker is captured from `docker info`.
 
 Tokens came from `var/tokens-verify.json` (five principals: alice owner, bob approver, carol consumer, erin owner+approver, dave approver). The file was removed on exit; `configs/` was untouched. Evidence requests record inputs and manifests as digests, never tokens or raw payloads.
 
@@ -44,3 +44,7 @@ Final run exited 0. Ports 8095, 8096 and 8097 were free afterwards; no `toolops`
 ## Handoff to stage 09
 
 Report counts and limitations are ready for the README close-out. The verified surface is local `uv` + uvicorn on the stdio MCP fixtures; Compose and live MCP servers remain named gaps, not covered behavior.
+
+## Audit fixes
+
+- 2026-12-02 — Removed the hardcoded `cf0b05c` snapshot pin from `scripts/verify.sh` and the scenario 11 test; the harness now resolves HEAD by default (optional `--snapshot`/`TOOLOPS_VERIFY_SNAPSHOT` for a historical ref), checks out that ref in the clone, records it in `summary.json` and `snapshot.txt`, and passed 62/62 at `08cf2a1311e3dc213db54fd93d74d05219c90556`.

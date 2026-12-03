@@ -1,6 +1,6 @@
 # Stage 08 verification report
 
-**Verified snapshot:** `cf0b05cfc0c8e667c10b61707ca780b1d023bf42`
+**Verified snapshot:** `08cf2a1311e3dc213db54fd93d74d05219c90556` (resolved from HEAD at run time)
 **Date:** 2026-12-02
 **Authority:** concept §10 scenarios, feature briefs, D-PM-04, D-PM-05, and PM rulings R-08.1–R-08.11. Where the architecture acceptance trace or a brief conflicts with D-PM-04/D-PM-05, the PM rulings govern.
 **Runner:** `scripts/verify.sh` (exit 0 on the final run)
@@ -26,7 +26,7 @@ Evidence per check: `request.json` (bearer tokens never written; invocation inpu
 | 8 | Show audit logs and metrics; brief 05 | Join completed, `policy_denied`, `invalid_input` and `backend_unavailable` calls by request ID; read `/metrics`; scan the registry file for bearer tokens | `var/verify08/s08-audit-metrics/three-outcomes/` | **Pass** | Outcomes stay distinct (`200` completed, `200` unfavorable verdict, `403` policy denial, `422` invalid input, `503` backend unavailable). Metrics expose outcome counts, verdict count, latency histogram and drift counter. No token bytes in the registry. 504 is not exercised (R-08.7). |
 | 9 | Detect backend drift; brief 05 | On demand: change the fixture result without changing the schema, evaluate the active version, inspect the drift finding. Periodically: dedicated gateway with `TOOLOPS_PROBE_INTERVAL=2` | `var/verify08/s09-drift/on-demand-golden-regression/`, `var/verify08/s09-drift/periodic-sampler/` | **Pass** | Both paths record `golden_regression`/`periodic_golden_regression` at generation 2/1 with the expected literal and an observed hash. Periodic finding has no evidence row (`evidence_id: null`). |
 | 10 | Roll back to a prior approved version; brief 06 | Roll back to v1 with expected generation 2 and a reason; invoke; attempt a rollback to v2 whose live probe must fail | `var/verify08/s10-rollback/pointer-history-and-failed-probe/` | **Pass** | Pointer moved to v1/generation 3 and the next call resolved v1/g3. Failed target probe returned `409 probe_failed` and left the route intact. Transition history: v1→v2→v1. |
-| 11 | Reproduce the lifecycle from a clean checkout; brief 07 | Clone `cf0b05c` into `var/verify08/clean/`, run `scripts/install.sh` and `scripts/demo.sh` on a fresh database | `var/verify08/s11-clean-clone/clone-demo/` | **Pass** | Demo exited 0 and covered register → evaluate → approve → promote → invoke → drift → rollback → Time conversion (09:00 UTC → 18:00 Asia/Tokyo) → CLI verdict → policy denial. State: 4 approvals, 5 transitions, 6 attempts, 1 drift finding, 11 evidence rows. Real Everything/Time still unqualified (D-PM-05). |
+| 11 | Reproduce the lifecycle from a clean checkout; brief 07 | Clone the resolved snapshot (current HEAD by default, `--snapshot`/`TOOLOPS_VERIFY_SNAPSHOT` for a historical ref) into `var/verify08/clean/`, run `scripts/install.sh` and `scripts/demo.sh` on a fresh database | `var/verify08/s11-clean-clone/clone-demo/` | **Pass** | Demo exited 0 and covered register → evaluate → approve → promote → invoke → drift → rollback → Time conversion (09:00 UTC → 18:00 Asia/Tokyo) → CLI verdict → policy denial. State: 4 approvals, 5 transitions, 6 attempts, 1 drift finding, 11 evidence rows. Real Everything/Time still unqualified (D-PM-05). |
 
 ## Counts
 

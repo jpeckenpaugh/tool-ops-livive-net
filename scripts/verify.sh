@@ -8,6 +8,28 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 
+SNAPSHOT_OVERRIDE="${TOOLOPS_VERIFY_SNAPSHOT:-}"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --snapshot)
+      if [ $# -lt 2 ]; then
+        echo "ERROR: --snapshot requires a ref" >&2
+        exit 2
+      fi
+      SNAPSHOT_OVERRIDE="$2"
+      shift 2
+      ;;
+    *)
+      echo "ERROR: unknown argument: $1" >&2
+      exit 2
+      ;;
+  esac
+done
+SNAPSHOT="$(git rev-parse --verify "${SNAPSHOT_OVERRIDE:-HEAD}^{commit}" 2>/dev/null)" || {
+  echo "ERROR: cannot resolve snapshot ref '${SNAPSHOT_OVERRIDE:-HEAD}'" >&2
+  exit 2
+}
+
 PORT="${TOOLOPS_VERIFY_PORT:-8095}"
 SAMPLER_PORT="${TOOLOPS_VERIFY_SAMPLER_PORT:-8096}"
 CLONE_PORT="${TOOLOPS_VERIFY_CLONE_PORT:-8097}"
@@ -173,7 +195,7 @@ export TOOLOPS_VERIFY_APPROVER_TOKEN="tok_verify_approver"
 export TOOLOPS_VERIFY_CONSUMER_TOKEN="tok_verify_consumer"
 export TOOLOPS_VERIFY_DUAL_TOKEN="tok_verify_dual"
 export TOOLOPS_VERIFY_OTHER_APPROVER_TOKEN="tok_verify_other_approver"
-export TOOLOPS_VERIFY_SNAPSHOT="cf0b05c"
+export TOOLOPS_VERIFY_SNAPSHOT="$SNAPSHOT"
 export TOOLOPS_VERIFY_CLONE_PORT="$CLONE_PORT"
 
 run_phase "unit tests (zero-spawn counter)" \
@@ -213,15 +235,16 @@ run_phase "scenario 11 clean clone" \
   uv run pytest tests/acceptance/test_scenario_11.py -q \
     --junitxml="$EVIDENCE/junit-clone.xml"
 
-python3 - "$EVIDENCE" "${PHASES[@]}" <<'PY'
+python3 - "$EVIDENCE" "$SNAPSHOT" "${PHASES[@]}" <<'PY'
 import json
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 evidence = Path(sys.argv[1])
+snapshot = sys.argv[2]
 phases = []
-for item in sys.argv[2:]:
+for item in sys.argv[3:]:
     name, _, status = item.rpartition(":")
     phases.append({"phase": name, "status": status})
 counts = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
@@ -231,12 +254,13 @@ for junit in sorted(evidence.glob("junit-*.xml")):
     for suite in suites:
         for key in counts:
             counts[key] += int(suite.attrib.get(key, 0))
-summary = {"phases": phases, "junit": counts, "port": None}
+summary = {"snapshot": snapshot, "phases": phases, "junit": counts}
 (evidence / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", "utf-8")
 print(json.dumps(summary, indent=2))
 PY
 
 echo
+echo "Snapshot: $SNAPSHOT"
 echo "Evidence: $EVIDENCE"
 if [ "$FAIL" -ne 0 ]; then
   echo "VERIFICATION FAILED"

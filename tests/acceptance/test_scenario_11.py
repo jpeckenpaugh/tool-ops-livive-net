@@ -17,9 +17,15 @@ from pathlib import Path
 
 from support import EVIDENCE, ROOT
 
-SNAPSHOT = os.environ.get("TOOLOPS_VERIFY_SNAPSHOT", "cf0b05c")
+REQUESTED = os.environ.get("TOOLOPS_VERIFY_SNAPSHOT", "").strip()
 PORT = int(os.environ.get("TOOLOPS_VERIFY_CLONE_PORT", "8097"))
 DIRECTORY = EVIDENCE / "s11-clean-clone" / "clone-demo"
+
+
+def _git(*args: str, cwd: Path = ROOT) -> str:
+    return subprocess.check_output(
+        ["git", "-C", str(cwd), *args], text=True
+    ).strip()
 
 
 def _write(name: str, text: str) -> None:
@@ -58,11 +64,8 @@ def test_scenario_11_clean_checkout_clone():
     repo = clone_root / "repo"
     error: str | None = None
     try:
-        head = subprocess.check_output(
-            ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True
-        ).strip()
-        _write("snapshot.txt", f"expected={SNAPSHOT}\nhead={head}\n")
-        assert head.startswith(SNAPSHOT), f"HEAD {head} is not the verified snapshot {SNAPSHOT}"
+        requested = REQUESTED or _git("rev-parse", "HEAD")
+        _write("snapshot.txt", f"requested={requested}\n")
 
         if repo.exists():
             shutil.rmtree(repo)
@@ -75,6 +78,20 @@ def test_scenario_11_clean_checkout_clone():
         )
         _write("clone.log", cloned.stdout + cloned.stderr)
         assert cloned.returncode == 0, "git clone failed"
+
+        cloned_head = _git("rev-parse", "HEAD", cwd=repo)
+        if cloned_head != requested:
+            checkout = subprocess.run(
+                ["git", "-C", str(repo), "checkout", "--quiet", requested],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            _write("checkout.log", checkout.stdout + checkout.stderr)
+            assert checkout.returncode == 0, f"git checkout {requested} failed"
+        actual = _git("rev-parse", "HEAD", cwd=repo)
+        _write("snapshot.txt", f"requested={requested}\nactual={actual}\n")
+        assert actual == requested, f"clone HEAD {actual} is not the requested snapshot {requested}"
         assert not (repo / "var" / "toolops.db").exists(), "clone carried a database"
 
         install = subprocess.run(
