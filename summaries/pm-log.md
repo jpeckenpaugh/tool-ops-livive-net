@@ -106,6 +106,13 @@ Interrogation returned 4 blocking questions, 10 defaults, and 4 doc/route mismat
 
 **R-07.16–07.18 · Recorded, not fixed.** Missing response bodies in `docs/api.md` are filled in from `schemas.py`; `unknown_suite` and `evidence_mismatch` have no exercised runtime path; no list/disable/drift-acknowledgement routes exist and are out of scope.
 
+**Status: accepted.** Stage 06's 403/409 correction verified (16 tests passed) and committed as `f37aae9`. Stage 07 delivered 35 new CLI tests; I independently re-ran the suite (51 passed) and drove discover → register → eval → approve → promote → stale-promote (exit 6) → inspect through the real gateway on a separate database.
+
+Two post-delivery rulings:
+
+- **`eval` on a failed evaluation exits 0 — confirmed, not a defect.** The HTTP call succeeded; the failing verdict is data, and the architecture already separates a completed call from an unfavorable domain verdict (walkthrough 3). A future promotion pipeline should gate on `status` in the body or a dedicated flag, not on the process code. Recorded in the stage summary and README rather than adding surface now.
+- **`inspect` needs a token holding both `consumer` and `owner`.** Documented. The alternative — a new owner-only aggregate route — is real API surface for a presentation concern, so I am not taking it in this run.
+
 ### Stage 08
 
 _Pending._

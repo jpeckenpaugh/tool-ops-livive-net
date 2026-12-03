@@ -18,6 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
+toolops = "toolops.cli.main:main"
 toolops-serve = "toolops.api.app:main"
 
 [tool.hatch.build.targets.wheel]
