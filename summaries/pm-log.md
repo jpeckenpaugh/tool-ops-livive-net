@@ -307,3 +307,33 @@ Both adapter defects now carry regression tests. This is the clearest argument f
 **Status.** Eleven of eleven concept scenarios now pass with recorded evidence. "Verified" means scenario coverage; the five residuals above are what stands between this and production readiness.
 
 **Revert.** Run 002 spans `3c09a41` to this commit, unpushed. Run 001's boundary at `a327c80` still restores the pre-implementation state.
+
+---
+
+# Run 003 · demo console
+
+**Date:** 2026-12-03
+**Trigger:** request for a minimal browser surface showing status, endpoints and one or two scenarios.
+**Scope:** stage 11, plus a README section.
+
+### Stage 11 rulings
+
+**R-11.1 · Gated, off by default.** `TOOLOPS_DEMO_UI=1` registers the routes; otherwise 404. `scripts/run.sh` and `compose-up.sh` set it on because they are development entry points. Any other deployment is unaffected.
+
+**R-11.2 · Server-rendered, one page, no framework.** `GET /ui` returns HTML with inline CSS and no external requests. The page must render usefully with JavaScript disabled; forms POST back. A demo console does not earn a build step.
+
+**R-11.3 · The URL token gates the console, not each API call.** The browser credential is a `demo-console` role, generated per install and printed as `http://127.0.0.1:8080/ui?token=…`. Scenarios run server-side as `demo-owner`, `demo-approver` and `demo-consumer`. This keeps the self-approval control intact — a single all-roles token would trip it on every seed — and keeps real operator tokens out of a URL.
+
+**R-11.4 · Accept the URL-token tradeoff, document it.** A query-string credential lands in shell history and browser history. That is acceptable for a loopback demo credential that can only reach `/ui` and can be regenerated, and it must be stated in the README. If the console ever becomes a product surface, this is the first thing to replace.
+
+**R-11.5 · Fixed scenarios.** Seed/activate, invoke, promote-and-roll-back. No arbitrary tool, endpoint or path from the browser. The echo message is the only free input, capped and schema-validated.
+
+**R-11.6 · Drift is not in the console.** Live servers cannot be perturbed. The page links to `scripts/demo.sh`, which owns the drift walkthrough. Do not simulate drift in the browser.
+
+**R-11.7 · The page may read; only scenarios may write.** Discovery and registry listing are read-only. Mutations occur only inside the fixed scenario handlers, under the fixed demo principals.
+
+**R-11.8 · Idempotent seed.** Re-seeding with an unchanged digest reuses the version and says so. It must not create a second active pointer or silently bump the generation.
+
+**R-11.9 · Startup surfaces the URL.** `install.sh` writes `var/demo-url.txt`; `compose-up.sh` prints the URL after health and discovery succeed. A URL printed before the stack is healthy is a broken promise.
+
+**R-11.10 · No contract creep.** No new JSON endpoints, no new CLI command, no change to `docs/api.md`. The demo module and read-only registry helpers are the whole footprint.
