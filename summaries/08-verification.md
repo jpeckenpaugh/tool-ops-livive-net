@@ -48,3 +48,5 @@ Report counts and limitations are ready for the README close-out. The verified s
 ## Audit fixes
 
 - 2026-12-02 — Removed the hardcoded `cf0b05c` snapshot pin from `scripts/verify.sh` and the scenario 11 test; the harness now resolves HEAD by default (optional `--snapshot`/`TOOLOPS_VERIFY_SNAPSHOT` for a historical ref), checks out that ref in the clone, records it in `summary.json` and `snapshot.txt`, and passed 62/62 at `08cf2a1311e3dc213db54fd93d74d05219c90556`.
+
+- 2026-12-02 — PM acceptance re-ran the full harness at `924493888d58858a0dfc9be3584c709e014fd18c`: exit 0, 62 checks, scenario 1 still not exercised. The report records that snapshot as the final verified one.

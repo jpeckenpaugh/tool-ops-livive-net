@@ -1,6 +1,6 @@
 # Stage 08 verification report
 
-**Verified snapshot:** `08cf2a1311e3dc213db54fd93d74d05219c90556` (resolved from HEAD at run time)
+**Verified snapshot:** `924493888d58858a0dfc9be3584c709e014fd18c` (final PM acceptance run, resolved from HEAD at run time; earlier stage runs verified `08cf2a1` and `d442d03`)
 **Date:** 2026-12-02
 **Authority:** concept §10 scenarios, feature briefs, D-PM-04, D-PM-05, and PM rulings R-08.1–R-08.11. Where the architecture acceptance trace or a brief conflicts with D-PM-04/D-PM-05, the PM rulings govern.
 **Runner:** `scripts/verify.sh` (exit 0 on the final run)

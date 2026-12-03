@@ -155,6 +155,48 @@ Interrogation returned 6 blocking questions, 6 defaults, and a stale-statement a
 
 **Stale statements confirmed.** The README currently says the project is "proposed", references "six decisions awaiting review", and presents the MCP servers as planned work. All three are false as of this run. The stage must remove or correct each one rather than layering new text over them.
 
+**Status: accepted.** README rewritten to delivered state, stale claims removed, status recorded as "Partially verified" with counts that point at the report rather than a hardcoded hash. Stage 09 also caught two real defects rather than papering over them: a single-token quickstart that could not work under the self-approval rule, and the stage 08 harness pinning `cf0b05c` so it could never pass from a clean checkout. Both were returned to their owning stages and fixed (`d442d03`), then re-verified (62 checks, exit 0).
+
+---
+
+# Run close-out
+
+**Delivered, in commit order**
+
+| Commit | Content |
+|---|---|
+| `a327c80` | Tool Ops stage 06–09 contracts, PM log, architecture approval record |
+| `2cca9cf` | Stage 06 rulings |
+| `4ca5467` | Gateway, registry, MCP and CLI adapters, runner, audit, migrations |
+| `f37aae9` | `not_an_approver` corrected to 403 |
+| `cf0b05c` | `toolops` admin CLI |
+| `08cf2a1` | Verification report, acceptance suite, `verify.sh` |
+| `d442d03` | Verification harness resolves its snapshot at run time |
+| `9244938` | README: delivered state, status, known issues, next actions |
+
+**Numbers.** 10 of 11 concept scenarios pass, 1 not exercised, 0 fail. 62 acceptance checks and 51 unit tests pass. One real contract bug (`not_an_approver` as 409) and two packaging defects (non-self-contained demo, snapshot-pinned harness) were found and fixed rather than documented around.
+
+**Where the work landed**
+
+- The linear, single-queue path was the right call. Three of the four stages each found a defect in the stage before them, which is exactly what sequential ownership is for; forked arms would have produced three copies of the same defect.
+- Interrogation mode earned its keep. Every stage returned questions that changed an outcome: the route table, the 403/409 split, the concurrency race, and the harness pin.
+- The CDE framing held up as a working lens. "What does this artifact refuse to do, and where is the residual?" is what produced the 403/409 split, the `not exercised` row for scenario 1, and the refusal to claim Compose parity.
+
+**Residual (epsilon), carried, not hidden**
+
+1. Compose is authored but never built. Scenario 1 stays not exercised.
+2. Everything and Time are configured but unqualified. All MCP evidence is from the stdio fixture.
+3. `504`, `429`, deprecation/revocation, secret-reference resolution, retry execution, and a separate runner service are not implemented.
+4. The CLI safety claim is bounded by the argv/profile model; memory bounding is unverified on macOS.
+
+**What I would do next**
+
+1. Qualify the two live MCP servers and re-run scenarios 2, 9 and 11 against them. That is the largest gap between the design and the delivery.
+2. Build the Compose stack on a host with a working daemon and close scenario 1.
+3. Only then decide whether the unimplemented controls (retry, secrets, deprecation) belong in this MVP or a later pass.
+
+**Revert.** The run is eight local commits on `main`, unpushed. Any of them can be restored into a clean sandbox; `a327c80` is the pre-implementation boundary.
+
 ## Residual (epsilon)
 
 Unresolved items I am carrying to the end of the run rather than resolving inline:
