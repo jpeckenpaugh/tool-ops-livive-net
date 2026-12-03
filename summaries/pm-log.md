@@ -38,7 +38,49 @@ Appended per stage as interrogations return.
 
 ### Stage 06
 
-_Pending dispatch._
+Interrogation returned 8 blocking questions, 8 non-blocking defaults, and 3 ambiguity risks. All resolved. Status: **may proceed**.
+
+**R-06.1 · Admin HTTP surface — approved, with a fixed route table.** The architecture names commands but no paths, so the path table is a declared deviation recorded in a new `docs/api.md`. Exact table:
+
+| Method | Path | Role |
+|---|---|---|
+| `GET` | `/healthz` | none |
+| `GET` | `/metrics` | none |
+| `POST` | `/discover` | owner |
+| `POST` | `/tools/{name}/versions` | owner |
+| `GET` | `/tools/{name}` | consumer |
+| `GET` | `/tools/{name}/versions/{version}` | owner |
+| `POST` | `/tools/{name}/versions/{version}/evaluate` | owner |
+| `POST` | `/tools/{name}/versions/{version}/reject` | approver |
+| `POST` | `/tools/{name}/versions/{version}/approve` | approver |
+| `POST` | `/tools/{name}/promote` | approver |
+| `POST` | `/tools/{name}/rollback` | approver |
+| `POST` | `/tools/{name}/invoke` | consumer |
+
+No `POST /admin/{command}` catch-all. The CLI in stage 07 consumes exactly this table.
+
+**R-06.2 · MCP transport — both, stdio gated.** One adapter, transport selected by alias. stdio is the acceptance path per D-PM-05; HTTP aliases are configured and marked unqualified.
+
+**R-06.3 · Tokens — JSON map, three roles, no self-approval.** `configs/tokens.example.json` maps token → `{principal, roles[], scopes[]}`, roles `owner|approver|consumer`. A principal cannot approve its own registration. Example file only; real file mounted at runtime.
+
+**R-06.4 · Unknown version — 404 `unknown_version`.** Distinct from unknown tool (404 `unknown_tool`) and inactive pin (409).
+
+**R-06.5 · Generations — required, expected-current.** `promote`, `rollback`, and `disable` require `expected_generation`; mismatch is 409 `stale_generation` with the route untouched. First activation is generation 0→1. Walkthrough 1's "targeting v1 with generation 2" means *expected current generation*, not the target's.
+
+**R-06.6 · CLI fixture — approved.** Author `tests/fixtures/bin/verdict.py` and a profile under `configs/profiles/`. `scripts/install.sh` marks it executable. This settles the "CLI fixture selection remains open" item for this run.
+
+**R-06.7 · Projection grammar — dotted paths with `[]` index.** Closed grammar; malformed projection fails manifest validation.
+
+**R-06.8 · Audit hash — HMAC-SHA256.** Key from a file named by `TOOLOPS_AUDIT_KEY`; `configs/` holds an example only.
+
+**R-06.9–06.16 · Non-blocking defaults accepted as proposed**, with two annotations:
+- *Runner (R-06.15):* in-process worker for this run with `killpg`; the Compose file still declares a separate runner service. Record as a deviation.
+- *Sandbox depth (R-06.16):* rlimits + process group + minimal env; memory bounding recorded as unverified on macOS. Do not claim cgroup isolation.
+
+**Ambiguity rulings**
+- **A1 · 403 and version fields.** Resolution happens before policy checks. A 401/403 that prevents resolution omits `version`/`generation`; a policy denial after resolution (walkthrough 3) includes both. This reconciles the architecture's sentence with the walkthrough.
+- **A2 · Verdict vs. output.** Persist a closed `verdict` field derived from the output; never persist the normalized output itself. The caller receives the output, the audit keeps the verdict.
+- **A3 · Promotion evidence.** Promotion does not re-run the full suite. It requires a passing `evaluation` row bound to the exact manifest digest, then appends a separate `promotion_probe` evidence row for the compatibility gate and required goldens. Two evidence kinds, two rows.
 
 ### Stage 07
 
