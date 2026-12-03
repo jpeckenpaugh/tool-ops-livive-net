@@ -197,6 +197,32 @@ Interrogation returned 6 blocking questions, 6 defaults, and a stale-statement a
 
 **Revert.** The run is eight local commits on `main`, unpushed. Any of them can be restored into a clean sandbox; `a327c80` is the pre-implementation boundary.
 
+---
+
+# Run 002 · container qualification
+
+**Date:** 2026-12-03
+**Trigger:** Docker (OrbStack) is now available.
+**Scope:** stages 10 (qualification) and a stage 09 revision (status refresh).
+
+### Stage 10
+
+**R-10.1 · Time bridge is `mcp-proxy`.** `mcp-server-time` is stdio-only; `mcp-proxy==0.15.2` exposes it as Streamable HTTP and keeps the stack to two base images. `supergateway` would add a runtime for no benefit.
+
+**R-10.2 · Live servers are in the default stack.** Scenario 1 waits on both live discovery probes, as the concept requires. The consequence — build-time network dependency on npm and PyPI — is recorded in the report, not hidden behind a profile.
+
+**R-10.3 · Scope.** Build real images, add the two live services, close scenario 1, re-evidence scenarios 2 and 11 against live servers, update the report and status. The runner stays in-process. No new routes or features.
+
+**R-10.4 · Correction to my own plan: scenario 9 stays on the fixture.** I said "re-run 2, 9 and 11 live." That is not honest for 9. Drift detection needs a controllable backend that can return a schema-valid wrong answer; neither upstream server offers a mutation knob. Scenario 9 keeps the `fixture-b` instrument, and the report says so. Live coverage applies to 1, 2 and 11.
+
+**R-10.5 · Pins.** `@modelcontextprotocol/server-everything@2.4.0` (native `streamableHttp`), `mcp-server-time==2026.11.27`, `mcp-proxy==0.15.2`. Image digests recorded. No floating tags.
+
+**R-10.6 · No adapter rewrite.** If the HTTP transport path needs a fix to work against a real server, that is a finding to report before changing the adapter. The adapter was written against the protocol, not against a live peer, so a defect is plausible — but it must be diagnosed, not papered over.
+
+**R-10.7 · Secrets stay mounted.** No token or audit key in an image layer or Compose literal.
+
+**R-10.8 · Definition of done.** Cold `compose-up.sh` to healthy, both discovery probes pass, live echo promoted and invoked, live convert_time returns 18:00, teardown leaves nothing behind. Anything less is a partial qualification and must be reported as such.
+
 ## Residual (epsilon)
 
 Unresolved items I am carrying to the end of the run rather than resolving inline:
