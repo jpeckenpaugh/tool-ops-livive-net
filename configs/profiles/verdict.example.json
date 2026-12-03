@@ -1,0 +1,21 @@
+{
+  "name": "verdict",
+  "revision": "1",
+  "description": "Read-only JSON verdict fixture. Operator-installed executable profile.",
+  "binary": "__REPO_ROOT__/tests/fixtures/bin/verdict.py",
+  "working_dir": "__REPO_ROOT__/var/cli-work",
+  "env": ["PATH"],
+  "timeout_seconds": 5,
+  "max_output_bytes": 65536,
+  "output_format": "json",
+  "args": [
+    {
+      "kind": "flag",
+      "name": "value",
+      "flag": "--value",
+      "required": true,
+      "type": "enum",
+      "allowed": ["blue", "green", "unfavorable"]
+    }
+  ]
+}

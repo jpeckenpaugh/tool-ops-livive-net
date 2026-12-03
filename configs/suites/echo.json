@@ -1,0 +1,15 @@
+{
+  "suite_revision": "echo-v1",
+  "latency_budget_ms": 5000,
+  "golden": [
+    {
+      "name": "blue",
+      "input": {"message": "blue"},
+      "expect": {"equals": {"message": "blue"}}
+    }
+  ],
+  "negative": [
+    {"name": "missing-message", "input": {}},
+    {"name": "wrong-type", "input": {"message": 42}}
+  ]
+}

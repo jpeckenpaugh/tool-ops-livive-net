@@ -1,0 +1,20 @@
+{
+  "suite_revision": "verdict-v1",
+  "latency_budget_ms": 5000,
+  "golden": [
+    {
+      "name": "favorable",
+      "input": {"value": "blue"},
+      "expect": {"equals": {"verdict": "favorable"}}
+    },
+    {
+      "name": "unfavorable",
+      "input": {"value": "unfavorable"},
+      "expect": {"equals": {"verdict": "unfavorable"}}
+    }
+  ],
+  "negative": [
+    {"name": "wrong-type", "input": {"value": 42}},
+    {"name": "missing-value", "input": {}}
+  ]
+}

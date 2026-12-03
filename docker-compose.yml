@@ -1,0 +1,43 @@
+# Packaging only. The Docker daemon is unavailable on the build host and Compose
+# parity is unverified (D-PM-04). The verified path is scripts/install.sh +
+# scripts/run.sh under uv.
+services:
+  gateway:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      TOOLOPS_DB: /app/var/toolops.db
+      TOOLOPS_TOKENS: /run/secrets/tokens.json
+      TOOLOPS_AUDIT_KEY: /run/secrets/audit.key
+      TOOLOPS_PROBE_INTERVAL: "300"
+    volumes:
+      - toolops-data:/app/var
+    secrets:
+      - tokens.json
+      - audit.key
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  # Declared per PM ruling R-06.15. Stage 06 runs the CLI worker in-process;
+  # this service is packaging scaffolding and does not implement a runner API.
+  runner:
+    build: .
+    profiles: ["runner-future"]
+    command: ["sh", "-c", "echo 'runner service is packaging-only in stage 06'; sleep infinity"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: ["ALL"]
+
+volumes:
+  toolops-data:
+
+secrets:
+  tokens.json:
+    file: ./configs/tokens.json
+  audit.key:
+    file: ./var/audit.key

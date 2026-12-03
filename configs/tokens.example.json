@@ -1,0 +1,17 @@
+{
+  "tok_owner_example": {
+    "principal": "alice",
+    "roles": ["owner", "consumer"],
+    "scopes": ["fixture.echo", "time.read", "verdict.value"]
+  },
+  "tok_approver_example": {
+    "principal": "bob",
+    "roles": ["approver", "consumer"],
+    "scopes": ["fixture.echo", "time.read", "verdict.value"]
+  },
+  "tok_consumer_example": {
+    "principal": "carol",
+    "roles": ["consumer"],
+    "scopes": ["fixture.echo", "time.read", "verdict.value"]
+  }
+}

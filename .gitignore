@@ -9,3 +9,7 @@ tmp/
 *.db
 *.sqlite3
 .env
+var/
+configs/tokens.json
+configs/profiles/verdict.json
+configs/manifests/verdict-cli.yaml

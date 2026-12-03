@@ -1,0 +1,29 @@
+{
+  "fixture-a": {
+    "transport": "stdio",
+    "command": "${TOOLOPS_PYTHON}",
+    "args": ["tests/fixtures/mcp_stdio_fixture.py"],
+    "qualified": true,
+    "description": "Local stdio MCP fixture (acceptance path, D-PM-05)."
+  },
+  "fixture-b": {
+    "transport": "stdio",
+    "command": "${TOOLOPS_PYTHON}",
+    "args": ["tests/fixtures/mcp_stdio_fixture.py"],
+    "env": {"TOOLOPS_FIXTURE_CONTROL": "${TOOLOPS_ROOT}/var/fixture-b.txt"},
+    "qualified": true,
+    "description": "Second local fixture whose echo value can be perturbed via var/fixture-b.txt."
+  },
+  "everything-http": {
+    "transport": "streamable_http",
+    "url": "http://127.0.0.1:3001/mcp",
+    "qualified": false,
+    "description": "Pinned Everything Server, unqualified per D-PM-05."
+  },
+  "time-http": {
+    "transport": "streamable_http",
+    "url": "http://127.0.0.1:3002/mcp",
+    "qualified": false,
+    "description": "Pinned Time Server, unqualified per D-PM-05."
+  }
+}

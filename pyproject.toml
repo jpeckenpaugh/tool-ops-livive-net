@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "toolops"
+version = "0.1.0"
+description = "Tool Ops control plane: registry, evaluation, routing and gateway for governed tools."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.165.0",
+    "httpx==0.29.0",
+    "jsonschema==4.26.0",
+    "mcp==2.3.0",
+    "pydantic==2.14.4",
+    "pyyaml==6.0.4",
+    "uvicorn==0.55.0",
+]
+
+[project.scripts]
+toolops-serve = "toolops.api.app:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/toolops"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+]

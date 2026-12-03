@@ -1,0 +1,39 @@
+manifest_version: 1
+name: echo
+version: 1.0.0
+owner: alice
+description: Echo a message back through the local MCP fixture.
+side_effects: read_only
+scopes: [fixture.echo]
+secret_refs: []
+limits:
+  timeout_seconds: 5
+  retries: 0
+  rate_limit:
+    requests: 60
+    window_seconds: 60
+approval:
+  required: true
+  approvers: [bob]
+input_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  properties:
+    message: {type: string}
+  required: [message]
+  additionalProperties: false
+output_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  properties:
+    message: {type: string}
+  required: [message]
+  additionalProperties: false
+binding:
+  type: mcp
+  mcp:
+    endpoint: fixture-a
+    tool_name: echo
+    protocol_version: "2025-11-25"
+    projection:
+      message: message

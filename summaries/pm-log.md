@@ -82,6 +82,12 @@ No `POST /admin/{command}` catch-all. The CLI in stage 07 consumes exactly this 
 - **A2 · Verdict vs. output.** Persist a closed `verdict` field derived from the output; never persist the normalized output itself. The caller receives the output, the audit keeps the verdict.
 - **A3 · Promotion evidence.** Promotion does not re-run the full suite. It requires a passing `evaluation` row bound to the exact manifest digest, then appends a separate `promotion_probe` evidence row for the compatibility gate and required goldens. Two evidence kinds, two rows.
 
+**Status: accepted.** I independently re-ran `uv run pytest` (14 passed) and the full demo end to end: register → evaluate → approve → promote g1 → invoke `blue` → v2/g2 → drift on `fixture-b` → `409 stale_generation` → rollback g3 → invoke → convert-time 09:00 UTC → 18:00 Asia/Tokyo → CLI verdict 200 → policy denial 403 with version and generation.
+
+One audit defect found and returned to the owning stage: `scripts/demo.sh` required a pre-running gateway while the README presented it as standalone. Fixed by stage 06 (self-start with a bounded readiness wait, trap-based teardown, reuses and leaves a pre-existing gateway alone). Re-verified by me: exit 0 from a cold start, no process or port left behind.
+
+Deviations accepted as recorded in `summaries/06-implementation.md`, in particular: the declared route table (R-06.1), in-process runner (R-06.15), digest scope excluding live endpoint command/URL, and MCP protocol pin `2025-11-25` negotiated by `mcp==2.3.0`. The digest-scope reading is the one with design weight — it means an endpoint alias edit does not reopen an approval, and behavioral detection rests on probes. I am keeping that, because otherwise routine endpoint rotation would force re-approval of an unchanged contract.
+
 ### Stage 07
 
 _Pending._

@@ -1,0 +1,18 @@
+{
+  "suite_revision": "convert-time-v1",
+  "latency_budget_ms": 5000,
+  "golden": [
+    {
+      "name": "tokyo-morning",
+      "input": {
+        "time": "09:00",
+        "source_timezone": "UTC",
+        "target_timezone": "Asia/Tokyo"
+      },
+      "expect": {"equals": {"time": "18:00"}}
+    }
+  ],
+  "negative": [
+    {"name": "missing-time", "input": {"source_timezone": "UTC", "target_timezone": "Asia/Tokyo"}}
+  ]
+}
