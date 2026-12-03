@@ -266,5 +266,5 @@ if [ "$FAIL" -ne 0 ]; then
   echo "VERIFICATION FAILED"
   exit 1
 fi
-echo "VERIFICATION PASSED (scenario 1 remains not exercised)"
+echo "VERIFICATION PASSED (scenario 1 is covered separately by scripts/compose-verify.sh)"
 exit 0

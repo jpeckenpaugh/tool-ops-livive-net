@@ -1,0 +1,41 @@
+manifest_version: 1
+name: echo-live
+version: 1.0.0
+owner: alice
+description: Echo a message back through the live Everything 2.4.0 server.
+side_effects: read_only
+scopes: [fixture.echo]
+secret_refs: []
+limits:
+  timeout_seconds: 5
+  retries: 0
+  rate_limit:
+    requests: 60
+    window_seconds: 60
+approval:
+  required: true
+  approvers: [bob]
+input_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  properties:
+    message:
+      type: string
+      description: Message to echo
+  required: [message]
+output_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  properties:
+    message: {type: string}
+  required: [message]
+  additionalProperties: false
+binding:
+  type: mcp
+  mcp:
+    endpoint: everything-http
+    tool_name: echo
+    protocol_version: "2025-11-25"
+    schema_digest: 5e202c28db3b437e721f25cb1778a2c32085f346588ee3250d2dfa51115b20b7
+    projection:
+      message: text

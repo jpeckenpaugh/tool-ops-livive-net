@@ -1,0 +1,18 @@
+# Keep the build context free of host state and secrets (R-10.10).
+.git
+.gitmodules
+.venv
+var
+configs/tokens.json
+configs/profiles/verdict.json
+configs/manifests/verdict-cli.yaml
+references
+.pytest_cache
+.ruff_cache
+**/__pycache__
+**/*.pyc
+*.pdf
+.DS_Store
+concept_captions.md
+specification_captions.md
+corpus_nov_30.md

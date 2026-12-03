@@ -223,6 +223,22 @@ Interrogation returned 6 blocking questions, 6 defaults, and a stale-statement a
 
 **R-10.8 · Definition of done.** Cold `compose-up.sh` to healthy, both discovery probes pass, live echo promoted and invoked, live convert_time returns 18:00, teardown leaves nothing behind. Anything less is a partial qualification and must be reported as such.
 
+**R-10.9 · Binding and endpoints.** Gateway runs with `TOOLOPS_HOST=0.0.0.0` inside the container while Compose publishes `127.0.0.1:8080` on the host. `configs/endpoints.compose.json` is mounted read-only and selected by `TOOLOPS_ENDPOINTS`; the host `configs/endpoints.json` is untouched.
+
+**R-10.10 · `.dockerignore` is mandatory.** Exclude `.venv`, `var`, `configs/tokens.json`, the rendered profile and manifest, `references`, `*.pdf`, `.git`, and `.pytest_cache`. The current `COPY configs ./configs` would bake a live token file into a layer. Prove it with `docker history`, not by assertion.
+
+**R-10.11 · Cold-clone secrets.** `compose-up.sh` generates the token file and audit key before `up`, reusing `scripts/install.sh` logic. Compose uses long-form secrets with `uid: "10001"` and `mode: "0440"` so the unprivileged gateway can read them.
+
+**R-10.12 · Adapter fixes are pre-authorized within a narrow class.** R-10.6 stands for redesigns, but qualification exists to find peer mismatches. You may make surgical fixes only if a live pinned peer blocks integration, limited to: widening the accepted handshake version set to include what that peer negotiates, and the two concrete defects you found (the dead `types.McpError` branch and the unchecked `types.Result` path). Each fix requires a recorded defect entry and a regression test. Anything beyond that stops and reports.
+
+**R-10.13 · Manifests come from live discovery.** Regenerate the echo and convert-time manifests from what each server actually advertises, bound to `everything-http` and `time-http`. The fixture manifests stay as they are for scenario 9.
+
+**R-10.14 · Pin at build, not at runtime.** `mcp-server-time` and `mcp-proxy` install during image build; no `uvx`-style runtime fetch. Everything runs `streamableHttp` with flags pinned in the Dockerfile. Confirm port and path by hand before wiring Compose.
+
+**R-10.15 · Readiness proves MCP, not TCP.** Each MCP service healthcheck performs a JSON-RPC `initialize` with `Accept: application/json, text/event-stream` and requires a result. Node for the Everything image, the venv's Python for Time. No `curl` in either slim base.
+
+**R-10.16 · Small defaults accepted.** Base image digests pinned (including a `@sha256` for `python:3.12-slim`); `uv run --frozen`; verify `ZoneInfo("Asia/Tokyo")` in-image and add `tzdata` only if missing; named volume only, and verify SQLite survives a restart.
+
 ## Residual (epsilon)
 
 Unresolved items I am carrying to the end of the run rather than resolving inline:

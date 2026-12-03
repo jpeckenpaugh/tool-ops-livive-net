@@ -1,0 +1,14 @@
+{
+  "everything-http": {
+    "transport": "streamable_http",
+    "url": "http://everything:3001/mcp",
+    "qualified": true,
+    "description": "Pinned Everything 2.4.0 over the Compose network (native streamableHttp)."
+  },
+  "time-http": {
+    "transport": "streamable_http",
+    "url": "http://time:3002/mcp",
+    "qualified": true,
+    "description": "Pinned mcp-server-time 2026.11.27 bridged by mcp-proxy 0.15.2 over the Compose network."
+  }
+}

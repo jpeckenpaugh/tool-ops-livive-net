@@ -16,6 +16,7 @@ import jsonschema
 from mcp import ClientSession, types
 from mcp.client.stdio import StdioServerParameters, stdio_client
 from mcp.client.streamable_http import streamable_http_client
+from mcp.shared.exceptions import MCPError
 
 from ...canonical import sha256_hex
 from ...config import ConfigStore
@@ -67,7 +68,7 @@ class MCPAdapter:
             return DeadlineExceeded(
                 "MCP negotiation exceeded the deadline", detail={"alias": alias}
             )
-        if isinstance(exc, types.McpError if hasattr(types, "McpError") else ()):
+        if isinstance(exc, MCPError):
             return BackendInvalidOutput(
                 "MCP protocol error during negotiation",
                 code="protocol_error",
@@ -180,6 +181,12 @@ class MCPAdapter:
             ) from exc
         finally:
             await stack.aclose()
+        if not isinstance(result, types.CallToolResult):
+            raise BackendInvalidOutput(
+                "MCP tools/call returned a non-call result",
+                code="protocol_error",
+                detail={"result": type(result).__name__},
+            )
         if result.is_error:
             raise BackendInvalidOutput(
                 "MCP tool reported an execution error", code="tool_execution_error"

@@ -1,0 +1,57 @@
+manifest_version: 1
+name: convert-time-live
+version: 1.0.0
+owner: alice
+description: Convert a wall-clock time between IANA timezones via the live Time server.
+side_effects: read_only
+scopes: [time.read]
+secret_refs: []
+limits:
+  timeout_seconds: 5
+  retries: 0
+  rate_limit:
+    requests: 60
+    window_seconds: 60
+approval:
+  required: true
+  approvers: [bob]
+input_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  title: convert_timeArguments
+  properties:
+    source_timezone:
+      default: Etc/UTC
+      description: "Source IANA timezone name (e.g., 'America/New_York', 'Europe/London'). Optional: defaults to the server's local timezone, 'Etc/UTC', when omitted."
+      title: Source Timezone
+      type: string
+    time:
+      description: Time to convert in 24-hour format (HH:MM)
+      title: Time
+      type: string
+    target_timezone:
+      default: Etc/UTC
+      description: "Target IANA timezone name (e.g., 'Asia/Tokyo', 'America/San_Francisco'). Optional: defaults to the server's local timezone, 'Etc/UTC', when omitted."
+      title: Target Timezone
+      type: string
+  required: [time]
+output_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  properties:
+    time: {type: string}
+    source_timezone: {type: string}
+    target_timezone: {type: string}
+  required: [time, source_timezone, target_timezone]
+  additionalProperties: false
+binding:
+  type: mcp
+  mcp:
+    endpoint: time-http
+    tool_name: convert_time
+    protocol_version: "2025-11-25"
+    schema_digest: 4cf2e3da26920cd289310ad686ed584920b3436043e3ed021aec93d237c24676
+    projection:
+      time: target.datetime
+      source_timezone: source.timezone
+      target_timezone: target.timezone

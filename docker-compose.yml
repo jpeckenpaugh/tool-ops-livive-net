@@ -1,37 +1,79 @@
-# Packaging only. The Docker daemon is unavailable on the build host and Compose
-# parity is unverified (D-PM-04). The verified path is scripts/install.sh +
-# scripts/run.sh under uv.
+# Stage 10 stack: gateway plus two live MCP servers (R-10.2).
+# Secrets are mounted runtime files (R-10.7); images carry no tokens (R-10.10).
+name: toolops-stage10
 services:
   gateway:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: toolops-gateway:stage10
     ports:
       - "127.0.0.1:8080:8080"
     environment:
+      TOOLOPS_HOST: 0.0.0.0
       TOOLOPS_DB: /app/var/toolops.db
       TOOLOPS_TOKENS: /run/secrets/tokens.json
       TOOLOPS_AUDIT_KEY: /run/secrets/audit.key
+      TOOLOPS_ENDPOINTS: /app/configs/endpoints.compose.json
       TOOLOPS_PROBE_INTERVAL: "300"
     volumes:
       - toolops-data:/app/var
+      - ./configs/endpoints.compose.json:/app/configs/endpoints.compose.json:ro
     secrets:
-      - tokens.json
-      - audit.key
+      - source: tokens.json
+        target: tokens.json
+        uid: "10001"
+        gid: "10001"
+        mode: "0440"
+      - source: audit.key
+        target: audit.key
+        uid: "10001"
+        gid: "10001"
+        mode: "0440"
+    depends_on:
+      everything:
+        condition: service_healthy
+      time:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"]
       interval: 5s
-      timeout: 3s
-      retries: 12
+      timeout: 4s
+      retries: 24
+      start_period: 5s
 
-  # Declared per PM ruling R-06.15. Stage 06 runs the CLI worker in-process;
-  # this service is packaging scaffolding and does not implement a runner API.
-  runner:
-    build: .
-    profiles: ["runner-future"]
-    command: ["sh", "-c", "echo 'runner service is packaging-only in stage 06'; sleep infinity"]
-    read_only: true
-    tmpfs:
-      - /tmp
-    cap_drop: ["ALL"]
+  everything:
+    build:
+      context: .
+      dockerfile: docker/everything/Dockerfile
+    image: toolops-everything:stage10
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3001"
+    expose:
+      - "3001"
+    healthcheck:
+      test: ["CMD", "node", "/usr/local/bin/mcp-healthcheck.mjs", "http://127.0.0.1:3001/mcp"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  time:
+    build:
+      context: .
+      dockerfile: docker/time/Dockerfile
+    image: toolops-time:stage10
+    environment:
+      TZ: UTC
+    expose:
+      - "3002"
+    healthcheck:
+      test: ["CMD", "/opt/proxy/bin/python", "/usr/local/bin/mcp-healthcheck.py", "http://127.0.0.1:3002/mcp"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
 
 volumes:
   toolops-data:

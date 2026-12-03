@@ -1,0 +1,8 @@
+{
+  "name": "toolops-everything-service",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@modelcontextprotocol/server-everything": "2.4.0"
+  }
+}
