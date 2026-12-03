@@ -1,0 +1,18 @@
+[submodule "references/mo-lab-livive-net"]
+	path = references/mo-lab-livive-net
+	url = ../mo-lab-livive-net.git
+[submodule "references/rag-data-synthesizer"]
+	path = references/rag-data-synthesizer
+	url = ../rag-data-synthesizer.git
+[submodule "references/rag-poc"]
+	path = references/rag-poc
+	url = ../rag-poc.git
+[submodule "references/snap-cite-livive-net"]
+	path = references/snap-cite-livive-net
+	url = ../snap-cite-livive-net.git
+[submodule "references/snow-cuad"]
+	path = references/snow-cuad
+	url = ../snow-cuad.git
+[submodule "references/open-code-workflows"]
+	path = references/open-code-workflows
+	url = ../open-code-workflows.git

@@ -5,6 +5,8 @@
 **Last updated:** 2026-12-02  
 **Related concept:** ModelOps Lab lifecycle pattern, adapted from models to company-built tools/capabilities
 
+See the [project README](README.md#current-state) for current implementation status.
+
 ---
 
 ## 1. Purpose
@@ -333,6 +335,13 @@ The MVP is complete when a new developer can:
 10. Roll back to a prior approved version.
 11. Run the full flow reproducibly from a clean checkout.
 
+### MCP test backends
+
+Use two independent server processes on distinct endpoints over Streamable HTTP. Pin the tested package releases when adding the integration harness so local runs and CI exercise the same server behavior.
+
+1. **Everything Server — tool lifecycle.** Discover a tool via `tools/list` and register a version with its advertised input schema. Evaluate a known input, approve and activate the binding, then invoke it through the Tool Ops gateway. Check that the adapter uses `tools/call`, the normalized result matches the expected value, and the audit record identifies the invoked version. [Upstream server and local launch instructions](https://github.com/modelcontextprotocol/servers/tree/main/src/everything)
+2. **Time Server — backend interchangeability.** Register the time-conversion tool on a second endpoint using the same adapter. Evaluate a fixed conversion, such as 09:00 UTC to 18:00 Asia/Tokyo, and verify the gateway result for the active binding. Adding this backend should require only endpoint and tool-binding configuration, with zero adapter code changes. [Upstream Time Server](https://github.com/modelcontextprotocol/servers/tree/main/src/time)
+
 ---
 
 ## 11. Proposed Repository Shape
@@ -477,6 +486,7 @@ The MVP succeeds if it demonstrates, reproducibly and observably, that:
 | Date | Decision | Status |
 |---|---|---|
 | 2026-12-02 | Draft concept created | Proposed |
+| 2026-12-02 | Use the official Everything and Time servers as integration-test backends over Streamable HTTP | Accepted for implementation |
 | TBD | MCP-first vs CLI-first | Open |
 | TBD | Registry storage choice | Open |
 | TBD | Manifest schema/versioning | Open |
