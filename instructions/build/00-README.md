@@ -9,8 +9,14 @@ Start with the [local stage manager](../meta/00-stage-manager.md). This is the T
 | 03 · Feature briefs | Expand each feature into actors, inputs, outcomes, failure cases, and acceptance checks. Cover MCP and CLI where behavior differs. Identify ambiguities such as a caller requesting an inactive version. | One matching `features/briefs/NN-name.md` per feature |
 | 04 · System engineering | From the briefs and proposed stack, document Compose services, process boundaries, test dependencies, release pinning, storage options, and assumptions. Defer dependency installation, lockfiles, startup scripts, and service scaffolding until engineering. | `environment-notes.md` |
 | 05 · Architecture | Use the concept, briefs, and environment notes to specify module boundaries, the manifest, adapter contracts, state transitions, active-version resolution, gateway responses, and audit evidence. Describe the admin CLI and gateway clients. Trace requirements to the proposed design and flag unresolved choices. | `docs/architecture.md` and the review handoff below |
+| 06 · Implementation | Implement the gateway, registry, evaluation worker, MCP and CLI adapters, runner, policy, audit, and metrics. Produce the runnable environment. Do not build the admin client. | `src/toolops/`, `scripts/`, `configs/`, `pyproject.toml` |
+| 07 · Admin client | Build the `toolops` CLI against the gateway's HTTP API. In Tool Ops the operator surface is a CLI, not a browser. | `src/toolops/cli/` |
+| 08 · Verification | Derive a checklist from the eleven concept scenarios, exercise the running system, and record evidence-backed pass/fail results. Author tests; never repair application code. | `docs/verification-report.md` |
+| 09 · Documentation | Close out the run: setup, run, status, known issues, verification results as delivered, next actions. | `README.md` |
 
-Keep a short handoff for each completed design stage (02–05) in `summaries/NN-name.md`, listing outputs, decisions, and open questions. Cite pinned sister-project sources when borrowing a design. Everything and Time are planned MCP test processes. The choice of CLI fixture remains open.
+Keep a short handoff for each completed design stage (02–05) and each delivery stage (06–09) in `summaries/NN-name.md`, listing outputs, decisions, and open questions. Cite pinned sister-project sources when borrowing a design. Everything and Time are planned MCP test processes. The choice of CLI fixture remains open.
+
+Stages 06–09 are adapted from the [pinned upstream build workflow](../../references/open-code-workflows/instructions/build/00-README.md) and narrowed to Tool Ops: there is no browser interface, so the operator surface is the `toolops` CLI, and Docker Compose is authored as packaging rather than treated as the verification gate. PM rulings that narrow a stage are recorded in [`summaries/pm-log.md`](../../summaries/pm-log.md) and apply to the run in which they are made.
 
 ## Architecture review handoff
 
