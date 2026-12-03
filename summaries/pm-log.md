@@ -137,7 +137,23 @@ Interrogation returned 6 blocking questions, 5 defaults, and 3 contract conflict
 
 ### Stage 09
 
-_Pending._
+Interrogation returned 6 blocking questions, 6 defaults, and a stale-statement audit of the README. All resolved. Status: **may proceed**.
+
+**R-09.1 · Status label: "Partially verified."** Ten of eleven scenarios pass, one is not exercised, and the live MCP servers are unqualified. That is not "verified", and it is past "draft".
+
+**R-09.2 · Snapshot citation.** The verified code snapshot is `cf0b05c`. The README cites that hash for the verification result and does not claim the documentation commit for itself. I commit stage 09; the stage does not.
+
+**R-09.3 · README may be rewritten.** Replace the stage-sequential "Current state" narrative with delivered state. Retitle the planned-MCP section as a deferred gap. Keep the concept and design-specification links, since the design record is part of the deliverable.
+
+**R-09.4 · Smoke path is `scripts/demo.sh`.** Clone → `scripts/install.sh` → `scripts/demo.sh` is the documented smoke check. `uv run pytest` is the unit suite (51); `scripts/verify.sh` is the full 62-check acceptance run.
+
+**R-09.5 · Prerequisites get a line.** macOS or Linux, `uv`, CPython 3.12 via `.python-version`, network for the first `uv sync`.
+
+**R-09.6 · Compose lives in known issues.** The quickstart stays on `uv`/`uvicorn`; Compose is named as authored-but-never-built.
+
+**R-09.7–09.12 · Defaults accepted.** State where the token comes from, that commands run from the repo root, and that `inspect` needs consumer+owner. List 504, 429, and deprecation/revocation under known issues with detail deferred to the report. Keep the command list and exit-code map in the README; payloads link to `docs/api.md`. Link the architecture and the verification report; leave the summaries to the repository guide.
+
+**Stale statements confirmed.** The README currently says the project is "proposed", references "six decisions awaiting review", and presents the MCP servers as planned work. All three are false as of this run. The stage must remove or correct each one rather than layering new text over them.
 
 ## Residual (epsilon)
 
