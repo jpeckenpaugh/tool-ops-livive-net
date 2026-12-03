@@ -2,9 +2,12 @@
 
 Tool Ops is a proposed self-hosted control plane for company-built tools. A team registers a version, evaluates it, approves it for use, and exposes it to agents through a common gateway. Hosted Model Context Protocol (MCP) servers and CLI programs perform the underlying work.
 
+- [Read the concept (PDF, 14 pages)](concept.pdf) for the problem Tool Ops addresses and how a team evaluates, approves, and rolls back a tool version.
+- [Review the design specification (PDF, v0.0.1, 13 pages)](tool-ops-mvp-design-specification-v0.0.1.pdf) for the proposed architecture, acceptance scenarios, and six decisions awaiting review.
+
 ## Current state
 
-As of December 2, 2026, this repository contains the draft design and six pinned reference projects. The registry, evaluation runner, and gateway are planned components. The repository has no Tool Ops build or test command yet.
+The architecture is awaiting human review. The registry, evaluation runner, and gateway are planned components. The repository has no Tool Ops build or test command yet.
 
 ## Planned MCP integration tests
 
@@ -13,6 +16,8 @@ The official Everything Server will stand in for a hosted tool backend over Stre
 ## Tool lifecycle
 
 A draft version moves through evaluation and approval before activation. The gateway records invocations so operators can monitor behavior, deprecate a version, or roll back to a previously approved version. See the proposed [lifecycle](concept.md#7-lifecycle) and [acceptance scenarios](concept.md#10-acceptance-scenarios).
+
+![A passing evaluation sends a draft to a human approver before activation. A failed check leads to a recorded rejection reason.](docs/imgs/promotion-gate.png)
 
 ## Repository guide
 
