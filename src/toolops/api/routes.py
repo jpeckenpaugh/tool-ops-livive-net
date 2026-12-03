@@ -15,6 +15,7 @@ from ..config import ConfigStore
 from ..errors import (
     BackendUnavailable,
     Conflict,
+    Forbidden,
     InactiveVersionPin,
     InvalidInput,
     NoActiveBinding,
@@ -262,7 +263,9 @@ async def approve(
         raise Conflict("a principal cannot approve its own registration", code="self_approval")
     approvers = manifest["approval"].get("approvers") or []
     if approvers and principal.name not in approvers:
-        raise Conflict("principal is not an approver for this tool", code="not_an_approver")
+        raise Forbidden(
+            "principal is not an approver for this tool", code="not_an_approver"
+        )
     if row["status"] not in {"evaluated", "approved"}:
         raise Conflict("version has no passing evaluation to approve", code="not_evaluated")
     if body.evaluation_id:

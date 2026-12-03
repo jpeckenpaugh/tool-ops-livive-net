@@ -90,7 +90,21 @@ Deviations accepted as recorded in `summaries/06-implementation.md`, in particul
 
 ### Stage 07
 
-_Pending._
+Interrogation returned 4 blocking questions, 10 defaults, and 4 doc/route mismatches. All resolved. Status: **may proceed** after the stage 06 correction below.
+
+**R-07.1 · No OpenAPI document — accepted.** The gateway intentionally disables `/openapi.json` and `/docs`; `docs/api.md` plus `src/toolops/api/schemas.py` are the contract. Stage 07 derives payloads from those, not from a live schema. Recorded deviation from the stage input.
+
+**R-07.2 · `serve` is the one HTTP-only exception.** `toolops serve` lazily imports the app and launches uvicorn. It is documented as process launch, not data access. Contract 1 ("never imports the registry") still holds for every other command. Keep `toolops-serve` as the entry point `scripts/run.sh` uses.
+
+**R-07.3 · `inspect` chains two routes.** `inspect NAME` reads the consumer route, then, if `active` is non-null, reads the owner route for that version to surface evidence and drift. `inspect NAME --version V` goes straight to the owner route. There is no version-list route; the CLI must say so rather than invent one.
+
+**R-07.4 · Exit codes are a stable map.** 0 ok, 1 transport, 2 usage, 3 401, 4 403, 5 404, 6 409, 7 422, 8 429, 9 502/503/504, 10 500. Map by HTTP status, never by parsing the error code string.
+
+**R-07.5–07.14 · Defaults accepted as proposed**, including single `TOOLOPS_TOKEN`/`--token-file`, no transport retries, `--json` printing the server body verbatim, and base URL from `TOOLOPS_URL`.
+
+**R-07.15 · Status-code correction, split ruling.** `not_an_approver` is an authorization failure and must be **403**, per the architecture. `self_approval` is a conflict-of-interest rule applied to an already-authorized actor and stays **409**. Stage 06 is returned a bounded fix for the first; `docs/api.md` is corrected for both. This is a genuine contract bug, not a documentation preference — the verification stage would have caught it as a mismatch.
+
+**R-07.16–07.18 · Recorded, not fixed.** Missing response bodies in `docs/api.md` are filled in from `schemas.py`; `unknown_suite` and `evidence_mismatch` have no exercised runtime path; no list/disable/drift-acknowledgement routes exist and are out of scope.
 
 ### Stage 08
 

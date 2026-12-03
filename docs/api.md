@@ -96,14 +96,16 @@ The target must be approved and have been active before. A `rollback_probe` row 
 | Status | Code | Condition |
 |---|---|---|
 | 401 | `unauthenticated` | Missing or invalid bearer token |
-| 403 | `forbidden`, `insufficient_scope`, `policy_denied`, `self_approval`, `not_an_approver` | Role, scope or executable-profile denial |
+| 403 | `forbidden`, `insufficient_scope`, `policy_denied`, `not_an_approver` | Role, scope, approver-list or executable-profile denial |
 | 404 | `unknown_tool`, `unknown_version`, `unknown_suite` | Resource absent |
-| 409 | `inactive_version_pin`, `no_active_binding`, `stale_generation`, `not_approved`, `not_evaluated`, `evidence_mismatch`, `probe_failed`, `version_exists`, `already_active`, `not_previously_active` | State conflict; route untouched |
+| 409 | `inactive_version_pin`, `no_active_binding`, `stale_generation`, `not_approved`, `not_evaluated`, `evidence_mismatch`, `probe_failed`, `version_exists`, `already_active`, `not_previously_active`, `self_approval` | State conflict; route untouched |
 | 422 | `invalid_request`, `invalid_input` | Body or tool input invalid |
 | 429 | `quota_exceeded` | Rate budget exhausted |
 | 502 | `backend_invalid_output`, `backend_process_failed`, `protocol_error`, `tool_execution_error`, `tool_not_found` | Backend returned an unusable result |
 | 503 | `backend_unavailable`, `admission_failed` | Backend unreachable or durable admission failed before dispatch |
 | 504 | `deadline_exceeded` | Manifest deadline elapsed |
+
+`self_approval` is 409, not 403: the actor is already authorized to approve, but the conflict-of-interest rule makes their own decision a state conflict (PM ruling).
 
 Envelope: `{"error": {"code", "message", "request_id"?, "version"?, "generation"?, "detail"?}}`.
 

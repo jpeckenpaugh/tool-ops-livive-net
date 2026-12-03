@@ -48,6 +48,8 @@ All commands below ran on this host on 2026-12-02.
 
 `scripts/demo.sh` now probes `/healthz` first. If no gateway answers, it starts `scripts/run.sh` in the background, waits up to 30 s for readiness, runs the demo, then stops only the server it started and propagates the demo's exit code. An already-running gateway is reused and left running. Verified with no server and an empty `var/toolops.db`: demo exit 0, port 8080 free afterwards, no `toolops-serve`/`uvicorn` process. The reuse path also exited 0 with the original listening PID unchanged. No application code changed.
 
+`not_an_approver` now returns 403 with the code unchanged; `self_approval` remains 409, and `docs/api.md` records the rationale. Covered by `tests/unit/test_approval_errors.py`.
+
 ## Known gaps
 
 - **D-PM-04** — Docker daemon unavailable. `Dockerfile` and `docker-compose.yml` are authored but never built or run. Compose parity is unverified.
