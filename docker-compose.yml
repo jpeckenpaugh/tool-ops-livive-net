@@ -16,6 +16,7 @@ services:
       TOOLOPS_AUDIT_KEY: /run/secrets/audit.key
       TOOLOPS_ENDPOINTS: /app/configs/endpoints.compose.json
       TOOLOPS_PROBE_INTERVAL: "300"
+      TOOLOPS_DEMO_UI: "1"
     volumes:
       - toolops-data:/app/var
       - ./configs/endpoints.compose.json:/app/configs/endpoints.compose.json:ro

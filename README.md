@@ -8,7 +8,7 @@ The delivered system is a FastAPI gateway, a SQLite registry, an evaluation work
 
 **Verified.** All eleven concept scenarios pass: **11 pass, 0 not exercised, 0 fail**. The verified snapshot, per-scenario method and evidence paths are recorded in [docs/verification-report.md](docs/verification-report.md).
 
-- Executable checks: **53 unit tests pass** and **64 acceptance checks pass**, with no failures or skips; `scripts/compose-verify.sh` also passed as an independent Compose cold run.
+- Executable checks: **64 unit tests pass** and **64 acceptance checks pass**, with no failures or skips; `scripts/compose-verify.sh` also passed as an independent Compose cold run.
 - Scenario 1 is evidenced by the Compose cold run; scenarios 2 and 11 ran against the live MCP servers, and scenario 9 uses the controllable fixture.
 - "Verified" here means scenario coverage, not production readiness. The known gaps below remain.
 
@@ -37,6 +37,34 @@ curl -fsS http://127.0.0.1:8080/healthz
 ```
 
 Stop the gateway with Ctrl-C.
+
+## Demo console
+
+`scripts/run.sh` enables a server-rendered demo console at `GET /ui` when
+`TOOLOPS_DEMO_UI=1`; any other gateway leaves the demo routes returning 404.
+`scripts/install.sh` generates four demo credentials in `configs/tokens.json`
+(`demo-console`, `demo-owner`, `demo-approver`, `demo-consumer`), writes the URL
+to `var/demo-url.txt`, and prints it:
+
+```sh
+http://127.0.0.1:8080/ui?token=tok_demo-console_...
+```
+
+The first request exchanges the query token for an HttpOnly `SameSite=Strict`
+cookie and redirects to `/ui` without it. The page shows gateway status, counts,
+every configured endpoint with its qualified flag and live tool list, and every
+registered tool with its active version, generation, status, evidence and drift
+counts. With JavaScript disabled, three POST forms run fixed scenarios: seed and
+activate, invoke, and promote-v2-then-rollback. Scenarios execute server-side
+through the real gateway as the fixed demo principals, so they write real
+registry, evidence, transition and invocation rows. A seed with an unchanged
+digest reuses the version and leaves the active pointer unchanged.
+
+Drift is not a console scenario; see `scripts/demo.sh`. The query token is a
+loopback demo credential that only grants the `demo-console` role (it is rejected
+on every normal API route), but it still lands in shell and browser history.
+Treat it as disposable and regenerate it if it leaks. `scripts/compose-up.sh`
+prints the same URL after health and discovery succeed.
 
 ## Docker Compose stack (live MCP servers)
 
@@ -74,7 +102,7 @@ If a gateway is already running on `TOOLOPS_URL`, the demo reuses it and the dat
 ## Tests
 
 ```sh
-uv run pytest          # 53 unit tests, including the MCP adapter and its live-server regressions
+uv run pytest          # 64 unit tests, including the MCP adapter, live-server regressions and the demo console
 scripts/verify.sh      # 64-check acceptance run; evidence under var/verify08/
 ```
 

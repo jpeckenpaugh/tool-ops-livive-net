@@ -69,6 +69,36 @@ class Registry:
             ).fetchall()
         )
 
+    def versions_for(self, name: str) -> list[dict]:
+        """Version rows for the demo console (no manifest payload)."""
+        return self.list_versions(name)
+
+    def find_version_by_digest(self, name: str, digest: str) -> dict | None:
+        row = self.db.connection.execute(
+            "SELECT version FROM tool_versions WHERE name = ? AND digest = ?"
+            " ORDER BY created_at LIMIT 1",
+            (name, digest),
+        ).fetchone()
+        if row is None:
+            return None
+        return self.get_version(name, row["version"])
+
+    def list_tools_with_active(self) -> list[dict]:
+        """Every registered tool with its pointer, status and read-only counts."""
+        return _rows(
+            self.db.connection.execute(
+                "SELECT t.name AS name,"
+                " p.version AS active_version, p.generation AS generation,"
+                " (SELECT tv.status FROM tool_versions tv"
+                "   WHERE tv.name = t.name AND tv.version = p.version) AS status,"
+                " (SELECT COUNT(*) FROM evidence e WHERE e.name = t.name) AS evidence_count,"
+                " (SELECT COUNT(*) FROM drift_findings d WHERE d.name = t.name) AS drift_count"
+                " FROM (SELECT DISTINCT name FROM tool_versions) t"
+                " LEFT JOIN active_pointers p ON p.name = t.name"
+                " ORDER BY t.name"
+            ).fetchall()
+        )
+
     def tool_exists(self, name: str) -> bool:
         return (
             self.db.connection.execute(
@@ -258,6 +288,17 @@ class Registry:
             row["details"] = json.loads(row["details_json"])
         return rows
 
+    def all_evidence(self) -> list[dict]:
+        """All evidence rows, parsed, for the demo console's counts and lists."""
+        rows = _rows(
+            self.db.connection.execute(
+                "SELECT * FROM evidence ORDER BY created_at"
+            ).fetchall()
+        )
+        for row in rows:
+            row["details"] = json.loads(row["details_json"])
+        return rows
+
     # -- approvals ------------------------------------------------------
     def add_approval(
         self,
@@ -423,6 +464,13 @@ class Registry:
         return _rows(
             self.db.connection.execute(
                 "SELECT * FROM drift_findings WHERE name = ? ORDER BY created_at", (name,)
+            ).fetchall()
+        )
+
+    def all_drift(self) -> list[dict]:
+        return _rows(
+            self.db.connection.execute(
+                "SELECT * FROM drift_findings ORDER BY created_at"
             ).fetchall()
         )
 

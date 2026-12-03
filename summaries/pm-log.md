@@ -361,3 +361,15 @@ Both adapter defects now carry regression tests. This is the clearest argument f
 **R-11.21 · Registry read helpers.** Add only `list_tools_with_active`, `find_version_by_digest`, `versions_for`, `all_evidence`, `all_drift`. HTML is stdlib `html.escape` and string composition; no template dependency, no build step.
 
 **Precedence.** These rulings override the stage contract where they differ, in particular R-11.14 (audit), R-11.15 (gating) and R-11.16 (discover).
+
+**Status: accepted.** I re-ran `pytest` (64) and `scripts/verify.sh` (75 checks, exit 0), then exercised the console myself in both environments.
+
+Local (`uv`, fixtures): `/ui` without a session returned 401; the query token exchanged for an HttpOnly `SameSite=Strict` cookie with a 303 and `no-referrer`/`no-store`; the page listed all four aliases with the two HTTP backends marked down and the two stdio fixtures up. Seed produced `demo-1.0.0` at generation 1 with two evidence rows; a second seed reported reuse and left the pointer and generation unchanged; invoke returned request ID `b88e69b5…` with `{"message":"blue"}` at version `demo-1.0.0` generation 1; promote-v2-then-rollback produced g1 → g2 → g3. The console token got `403` on `POST /tools/echo/invoke`.
+
+Compose (live servers): `compose-up.sh` printed the URL only after both discovery probes passed. The page showed `everything-http` and `time-http` healthy with 16 and 3 tools, seed selected the live qualified endpoint, and invoke returned `Echo: blue`. Teardown removed containers, network and volume.
+
+One audit note: the stage left a gateway process running on 8080 after its manual verification. Not a product defect, but the stage contract asks for a clean machine; I killed it, and it is worth restating in future contracts that "leave nothing running" includes verification servers.
+
+**Tradeoff accepted.** The console's query token is a disposable loopback credential with a role that grants nothing on the real API. It is exchanged for a cookie, stripped from the address bar, kept out of links and forms, and redacted from access logs. The residual exposure is shell and browser history, which is the cost of the requested `?token=` starter URL.
+
+**Revert.** Run 003 spans `ceb8a03` to this commit.

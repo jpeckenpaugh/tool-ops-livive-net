@@ -4,8 +4,9 @@ Tokens live in a JSON map loaded from a runtime file:
 
     {"<token>": {"principal": "alice", "roles": ["owner"], "scopes": ["fixture.echo"]}}
 
-Roles are ``owner``, ``approver`` and ``consumer``. A principal is never
-allowed to approve its own registration.
+Roles are ``owner``, ``approver``, ``consumer`` plus the non-API
+``demo-console`` role, which only opens the gated demo page. A principal is
+never allowed to approve its own registration.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from typing import Iterable
 
 from .errors import Forbidden, Unauthenticated
 
-ROLES = {"owner", "approver", "consumer"}
+ROLES = {"owner", "approver", "consumer", "demo-console"}
 
 
 @dataclass(frozen=True)

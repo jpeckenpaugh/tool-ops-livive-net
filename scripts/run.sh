@@ -10,4 +10,5 @@ for required in var/audit.key configs/tokens.json configs/profiles/verdict.json 
   fi
 done
 
+export TOOLOPS_DEMO_UI="${TOOLOPS_DEMO_UI:-1}"
 exec uv run toolops-serve

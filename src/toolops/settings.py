@@ -30,6 +30,7 @@ class Settings:
     host: str
     port: int
     probe_interval_seconds: int
+    demo_ui: bool
     policy_revision: str = "toolops-policy-1"
 
     @classmethod
@@ -46,6 +47,8 @@ class Settings:
             host=os.environ.get("TOOLOPS_HOST", "127.0.0.1"),
             port=int(os.environ.get("TOOLOPS_PORT", "8080")),
             probe_interval_seconds=int(os.environ.get("TOOLOPS_PROBE_INTERVAL", "300")),
+            demo_ui=os.environ.get("TOOLOPS_DEMO_UI", "").strip().lower()
+            in {"1", "true", "yes", "on"},
         )
 
     def resolve_fixture_paths(self, value: str) -> str:

@@ -16,6 +16,7 @@ from ..adapters.mcp.adapter import MCPAdapter
 from ..audit import AuditLog
 from ..auth import Authenticator
 from ..config import ConfigStore
+from ..demo import router as demo_router
 from ..errors import ToolOpsError
 from ..evals.worker import Evaluator, drift_cycle
 from ..policy import RateLimiter
@@ -83,6 +84,7 @@ app = FastAPI(
     openapi_url=None,
 )
 app.include_router(router)
+app.include_router(demo_router)
 
 
 @app.exception_handler(ToolOpsError)

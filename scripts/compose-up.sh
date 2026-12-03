@@ -10,9 +10,12 @@ COMPOSE=(docker compose)
 export TOOLOPS_URL="${TOOLOPS_URL:-http://127.0.0.1:8080}"
 
 # Runtime secrets are never committed or baked into an image (R-10.7, R-10.11).
+# Always ensure the four demo credentials, not only when the files are absent.
 if [ ! -s var/audit.key ] || [ ! -f configs/tokens.json ]; then
   echo "== generating runtime secrets via scripts/install.sh"
   scripts/install.sh
+else
+  scripts/install.sh --tokens-only
 fi
 chmod 600 var/audit.key configs/tokens.json 2>/dev/null || true
 
@@ -85,3 +88,16 @@ print("both discovery probes passed")
 PY
 
 echo "stack is up and both servers answer MCP discovery: $TOOLOPS_URL"
+
+"$PY" - <<'PY'
+import json, os, pathlib
+base = os.environ["TOOLOPS_URL"].rstrip("/")
+tokens = json.loads(pathlib.Path("configs/tokens.json").read_text("utf-8"))
+console = next(
+    token for token, entry in tokens.items()
+    if isinstance(entry, dict) and entry.get("principal") == "demo-console"
+)
+url = f"{base}/ui?token={console}"
+pathlib.Path("var/demo-url.txt").write_text(url + "\n", "utf-8")
+print(f"demo console: {url}")
+PY
