@@ -115,7 +115,25 @@ Two post-delivery rulings:
 
 ### Stage 08
 
-_Pending._
+Interrogation returned 6 blocking questions, 5 defaults, and 3 contract conflicts. All resolved. Status: **may proceed**.
+
+**R-08.1 · Scenario 1 is recorded as not exercised.** Compose cannot run on this host (D-PM-04). Row 1 states "not exercised", names the daemon as the blocker, and points at the local `uv` start as supporting evidence under scenario 11. A blocked check reported honestly is a pass for the verification role; a fabricated Compose pass is a failure.
+
+**R-08.2 · Scenarios 2 and 11 pass on the qualified stdio fixture.** The live Everything and Time releases remain named as unqualified gaps in the same row (D-PM-05). The report must not imply live-server coverage.
+
+**R-08.3 · Scenario 11 uses a real clone of `cf0b05c`.** Clone HEAD into `var/verify08/clean/`, run `scripts/install.sh` and the demo against a fresh database. If network fails during `uv sync`, record the blocker; do not substitute a copied tree silently.
+
+**R-08.4 · Verification may generate its own token map.** `var/tokens-verify.json` via `TOOLOPS_TOKENS` is authorized so the self-approval and approver-list refusals can be exercised. `configs/` stays untouched.
+
+**R-08.5 · Scenario 6 requires the real race.** Two concurrent promotes carrying the same `expected_generation`; assert exactly one 200 and one `409 stale_generation`. The sequential case alone does not satisfy the scenario.
+
+**R-08.6 · Drift is evidenced twice.** The on-demand active-version evaluation is primary evidence for scenario 9; a dedicated gateway with `TOOLOPS_PROBE_INTERVAL=2` exercises the periodic sampler as secondary evidence.
+
+**R-08.7–08.11 · Defaults accepted.** 504 is not required for row 8 (fixture has no delay knob) and is listed as uncovered. Evidence lives under `var/verify08/` (gitignored) and the report links it. `scripts/verify.sh` uses a non-default port and temp DB, starts and stops only its own gateway, and exits nonzero on any failed check. Scenario 5 is one row asserting both the failing evaluation and the unsafe CLI start with the zero-spawn counter. Acceptance reads the body `status`, not the process exit code.
+
+**Precedence ruling.** Where the architecture's acceptance trace or a feature brief conflicts with D-PM-04 or D-PM-05, the PM rulings govern and the report cites them as the authority. The trace is a design artifact; this run's scope is set by the rulings.
+
+**Evidence form — approved.** One directory per check under `var/verify08/<scenario>/` containing `request.json`, `response.json`, the matching `audit.json` row, a `metrics.txt` excerpt, and the pytest node ID; plus JUnit XML per suite and a JSONL run log. The report records the verified snapshot as commit `cf0b05c`.
 
 ### Stage 09
 
