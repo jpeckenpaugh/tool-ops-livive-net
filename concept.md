@@ -215,6 +215,10 @@ A candidate moves to `approved` only after:
 
 Promotion sets or updates the active version pointer, either globally or for a defined scope.
 
+![Promotion gate](docs/imgs/promotion-gate.png)
+
+*Figure 1. Passing evaluation makes a draft eligible for human approval and activation. A failed check leaves a rejection reason.*
+
 ### 7.4 Invoke
 
 Consumers call the gateway with a tool name/version and structured input.
@@ -228,6 +232,10 @@ The gateway:
 - Normalizes responses/errors.
 - Emits audit logs and metrics.
 
+![CLI invocation outcomes](docs/imgs/cli-invocation-outcomes.png)
+
+*Figure 2. A policy denial blocks launch. A process failure and a completed run with an unfavorable tool verdict produce distinct audit outcomes.*
+
 ### 7.5 Monitor
 
 The MVP monitors:
@@ -240,6 +248,10 @@ The MVP monitors:
 - Sampled golden-case regressions.
 - Drift signals from usage and backend behavior.
 
+![Behavioral drift](docs/imgs/behavioral-drift.png)
+
+*Figure 3. A fixed test input reveals the first unexpected result even when the response still passes schema validation.*
+
 ### 7.6 Roll Back
 
 An operator can revert the active pointer to a prior approved version.
@@ -249,6 +261,10 @@ Rollback requires:
 - Recorded reason.
 - Compatibility check against the current backend.
 - Verification that the prior version’s evaluation evidence is still acceptable.
+
+![Rollback audit timeline](docs/imgs/rollback-audit-timeline.png)
+
+*Figure 4. Three audit entries preserve the versions actually invoked as the active pointer moves from v1 to v2 and back to v1.*
 
 ---
 
@@ -341,6 +357,10 @@ Use two independent server processes on distinct endpoints over Streamable HTTP.
 
 1. **Everything Server — tool lifecycle.** Discover a tool via `tools/list` and register a version with its advertised input schema. Evaluate a known input, approve and activate the binding, then invoke it through the Tool Ops gateway. Check that the adapter uses `tools/call`, the normalized result matches the expected value, and the audit record identifies the invoked version. [Upstream server and local launch instructions](https://github.com/modelcontextprotocol/servers/tree/main/src/everything)
 2. **Time Server — backend interchangeability.** Register the time-conversion tool on a second endpoint using the same adapter. Evaluate a fixed conversion, such as 09:00 UTC to 18:00 Asia/Tokyo, and verify the gateway result for the active binding. Adding this backend should require only endpoint and tool-binding configuration, with zero adapter code changes. [Upstream Time Server](https://github.com/modelcontextprotocol/servers/tree/main/src/time)
+
+![MCP backend comparison](docs/imgs/mcp-backend-comparison.png)
+
+*Figure 5. The endpoint and tool labels shown are illustrative. The planned tests discover with `tools/list`, invoke with `tools/call`, and verify a fixed conversion on Time.*
 
 ---
 
