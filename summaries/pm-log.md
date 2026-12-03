@@ -337,3 +337,27 @@ Both adapter defects now carry regression tests. This is the clearest argument f
 **R-11.9 · Startup surfaces the URL.** `install.sh` writes `var/demo-url.txt`; `compose-up.sh` prints the URL after health and discovery succeed. A URL printed before the stack is healthy is a broken promise.
 
 **R-11.10 · No contract creep.** No new JSON endpoints, no new CLI command, no change to `docs/api.md`. The demo module and read-only registry helpers are the whole footprint.
+
+**R-11.11 · Scenarios dispatch through the real app.** Fixed handlers call the gateway over an in-process ASGI transport with internal demo tokens. Auth, policy, rate limit, audit and registry stay single-sourced. Copying route logic into the console is forbidden.
+
+**R-11.12 · Four tokens, not one.** `install.sh` idempotently ensures `demo-console`, `demo-owner`, `demo-approver` and `demo-consumer` entries. The console token carries only the `demo-console` role, which grants nothing on normal routes; the scenario principals carry the normal roles and scopes. This keeps self-approval intact and keeps a leaked console token useless against the API.
+
+**R-11.13 · `demo-console` may be added to `ROLES`.** That is the one approved `auth.py` footprint exception. It must not confer any owner/approver/consumer permission.
+
+**R-11.14 · No new audit subsystem.** Scenario 2 produces an `invocation_attempts` row like any call. Scenarios 1 and 3 produce evidence and transition rows, which the page shows. The contract's "audit row" language means "a persisted record", not a new per-call table. Do not add one.
+
+**R-11.15 · Gating is behavioural.** The router is always registered; the handler returns 404 when `demo_ui` is false. Import-time registration cannot be tested cleanly, and behaviourally-404 is what the contract means.
+
+**R-11.16 · Discovery uses `discover(alias)`,** run concurrently, 2 s per alias and a 5 s overall cap. `inspect` needs a tool binding and is the wrong primitive for an endpoint list. Failures render as `down` with an error code; the page never fails because a backend is down.
+
+**R-11.17 · Seed picks the first qualified alias that advertises `echo`,** synthesizes a fixed manifest owned by `demo-owner` with `demo-approver` as approver, and reuses an existing version when the digest matches. If no qualified alias exists, it says so instead of failing.
+
+**R-11.18 · Scenario 3 prepares its own v2.** The button registers, evaluates, approves and promotes a second version, then rolls back to v1 with a reason. It must render both transitions. If preparation fails, it reports why; it never fabricates a transition.
+
+**R-11.19 · Token in URL, then exchange it.** `GET /ui?token=…` validates, sets an HttpOnly `SameSite=Strict` cookie, and 303-redirects to `/ui` without the token. Send `Referrer-Policy: no-referrer` and `Cache-Control: no-store`, keep the token out of links and form actions, and redact `token=` from `/ui` access-log lines. `?token=` keeps working, which is the requirement; the token just stops living in the address bar.
+
+**R-11.20 · CSRF nonce per render.** Forms POST with the cookie plus a per-render nonce. No hidden token field.
+
+**R-11.21 · Registry read helpers.** Add only `list_tools_with_active`, `find_version_by_digest`, `versions_for`, `all_evidence`, `all_drift`. HTML is stdlib `html.escape` and string composition; no template dependency, no build step.
+
+**Precedence.** These rulings override the stage contract where they differ, in particular R-11.14 (audit), R-11.15 (gating) and R-11.16 (discover).
